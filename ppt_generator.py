@@ -186,10 +186,10 @@ def _add_minimal_cards(slide, items: List[tuple], top: float = 1.78) -> None:
 
 
 def build_presentation_bytes(
-    presenter_name: str = "Student Name",
-    presenter_roll: str = "DU Roll: XXXX",
-    supervisor_name: str = "Mr. ABC",
-    supervisor_designation: str = "Lecturer, Dept. of CSE, NITER",
+    presenter_name: str = "Abdullah Al Fahad",
+    presenter_roll: str = "DU Roll: 1340\nDU Registration: 736",
+    supervisor_name: str = "Utpol Kanti Das",
+    supervisor_designation: str = "Lecturer, Department of Computer Science",
 ) -> bytes:
     """Generate the 10-slide cool minimal PowerPoint presentation and return bytes."""
     ensure_website_logo()
@@ -225,60 +225,33 @@ def build_presentation_bytes(
     # Top-right University Logo (NITER)
     _place_niter_logo(s1, prs.slide_width)
 
-    # Top-left presentation label
-    eyebrow = s1.shapes.add_textbox(Inches(1.0), Inches(0.55), Inches(7.5), Inches(0.38))
-    ep = eyebrow.text_frame.paragraphs[0]
-    er = ep.add_run()
-    er.text = "ARTIFICIAL INTELLIGENCE LAB  •  PROJECT PRESENTATION"
-    er.font.name = "Calibri"
-    er.font.size = Pt(12)
-    er.font.bold = True
-    er.font.color.rgb = ACCENT_BLUE
-
-    # Website Logo BEFORE Website Title
-    s1.shapes.add_picture(str(WEBSITE_LOGO_PATH), Inches(1.0), Inches(1.38), width=Inches(1.55), height=Inches(1.55))
+    # Website Logo BEFORE Website Title (vertically balanced hero)
+    s1.shapes.add_picture(str(WEBSITE_LOGO_PATH), Inches(1.0), Inches(1.25), width=Inches(1.65), height=Inches(1.65))
 
     # Website Title & Motto next to Website Logo
-    tbox = s1.shapes.add_textbox(Inches(2.8), Inches(1.38), Inches(9.2), Inches(1.7))
+    tbox = s1.shapes.add_textbox(Inches(2.9), Inches(1.32), Inches(9.1), Inches(1.6))
     tf = tbox.text_frame
     tf.word_wrap = True
     p1 = tf.paragraphs[0]
     r1 = p1.add_run()
     r1.text = "Legal Advisory Expert System"
     r1.font.name = "Calibri"
-    r1.font.size = Pt(42)
+    r1.font.size = Pt(44)
     r1.font.bold = True
     r1.font.color.rgb = BG_DARK
 
     p2 = tf.add_paragraph()
-    p2.space_before = Pt(6)
+    p2.space_before = Pt(8)
     r2 = p2.add_run()
     r2.text = "An AI-powered legal expert system"
     r2.font.name = "Calibri"
-    r2.font.size = Pt(21)
+    r2.font.size = Pt(22)
     r2.font.color.rgb = ACCENT_BLUE
 
-    # Sleek Live URL Pill
-    url_pill = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(2.8), Inches(3.22), Inches(8.15), Inches(0.46))
-    url_pill.fill.solid()
-    url_pill.fill.fore_color.rgb = ICE_TEXT
-    url_pill.line.color.rgb = ACCENT_BLUE
-    url_pill.line.width = Pt(1.2)
-    utf = url_pill.text_frame
-    utf.vertical_anchor = MSO_ANCHOR.MIDDLE
-    up = utf.paragraphs[0]
-    up.alignment = PP_ALIGN.CENTER
-    ur = up.add_run()
-    ur.text = f"Live Web App:  {LIVE_URL}"
-    ur.font.name = "Calibri"
-    ur.font.size = Pt(12.5)
-    ur.font.bold = True
-    ur.font.color.rgb = BG_DARK
-
-    # Two clean white elevated cards at bottom: Presented By (Single Member) & Supervised By
+    # Two clean white elevated cards at bottom: Presented By & Submitted To
     for cx, label, lines in [
-        (Inches(1.0), "PRESENTED BY", f"{presenter_name}\n{presenter_roll}\nDept. of CSE, NITER"),
-        (Inches(6.95), "SUPERVISED BY", f"{supervisor_name}\n{supervisor_designation}\nNational Institute of Textile Engineering and Research"),
+        (Inches(1.0), "PRESENTED BY", f"{presenter_name}\n{presenter_roll}"),
+        (Inches(6.95), "SUBMITTED TO", f"{supervisor_name}\n{supervisor_designation}\nNational Institute of Textile Engineering and Research"),
     ]:
         card = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, cx, Inches(4.45), Inches(5.45), Inches(2.25))
         card.fill.solid()
@@ -399,18 +372,84 @@ def build_presentation_bytes(
     )
 
     # ------------------------------------------------------------------
-    # 6. METHODOLOGY
+    # 6. METHODOLOGY (Visual Step-by-Step Block-Wise Pipeline)
     # ------------------------------------------------------------------
     s6 = prs.slides.add_slide(blank)
     _add_minimal_chrome(s6, "Methodology", "Section 04", 6, prs.slide_width, prs.slide_height)
+
+    steps = [
+        ("01", "User Intake", "5-category guided questions convert answers into Predicate Facts.", RGBColor(14, 116, 194)),
+        ("02", "Working Memory", "Stores ground predicates (Purchased, Defective, HasReceipt).", RGBColor(2, 132, 199)),
+        ("03", "Knowledge Base", "SQLite holds 12+ IF-THEN rules, FOL (∀x) & CRPA 2009 laws.", RGBColor(15, 37, 87)),
+        ("04", "Inference Engine", "Forward & Backward Chaining + Exception Detection.", RGBColor(2, 132, 199)),
+        ("05", "Advisory Output", "Legal rights, document checklist, explanation & graph.", RGBColor(14, 116, 194)),
+    ]
+
+    block_w = Inches(2.12)
+    block_h = Inches(2.55)
+    gap_w = Inches(0.26)
+    start_x = Inches(0.85)
+    top_y = Inches(1.85)
+
+    for idx, (num, title_txt, desc_txt, hdr_col) in enumerate(steps):
+        bx = start_x + idx * (block_w + gap_w)
+
+        # Outer block card
+        blk = s6.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, bx, top_y, block_w, block_h)
+        blk.fill.solid()
+        blk.fill.fore_color.rgb = CARD_BG
+        blk.line.color.rgb = CARD_BORDER
+        blk.line.width = Pt(1.2)
+
+        # Colored top header inside block
+        bhdr = s6.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, bx, top_y, block_w, Inches(0.68))
+        bhdr.fill.solid()
+        bhdr.fill.fore_color.rgb = hdr_col
+        bhdr.line.fill.background()
+
+        htf = bhdr.text_frame
+        htf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        hp = htf.paragraphs[0]
+        hp.alignment = PP_ALIGN.CENTER
+        hr = hp.add_run()
+        hr.text = f"STEP {num}\n{title_txt}"
+        hr.font.name = "Calibri"
+        hr.font.size = Pt(12.5)
+        hr.font.bold = True
+        hr.font.color.rgb = WHITE
+
+        # Body text inside block
+        btb = s6.shapes.add_textbox(bx + Inches(0.12), top_y + Inches(0.82), block_w - Inches(0.24), Inches(1.6))
+        btf = btb.text_frame
+        btf.word_wrap = True
+        bp = btf.paragraphs[0]
+        bp.alignment = PP_ALIGN.CENTER
+        br = bp.add_run()
+        br.text = desc_txt
+        br.font.name = "Calibri"
+        br.font.size = Pt(12.5)
+        br.font.color.rgb = INK_BODY
+
+        # Connector arrow to next block
+        if idx < len(steps) - 1:
+            arr = s6.shapes.add_shape(
+                MSO_SHAPE.RIGHT_ARROW,
+                bx + block_w + Inches(0.04),
+                top_y + Inches(1.12),
+                Inches(0.18),
+                Inches(0.28),
+            )
+            arr.fill.solid()
+            arr.fill.fore_color.rgb = ACCENT_CYAN
+            arr.line.fill.background()
+
+    # Bottom summary strip explaining the two reasoning modes
     _add_minimal_cards(
         s6,
         [
-            ("1. SQLite Knowledge Base", "Stores legal concepts, 12+ IF-THEN rules with FOL formulas, semantic triples, and CRPA 2009 law library."),
-            ("2. Working Memory & Predicates", "Converts user questionnaire answers into ground facts like PurchasedProduct(Customer, Product) and Defective(Product)."),
-            ("3. Forward & Backward Chaining", "Priority-sorted iterative fixpoint engine derives conclusions; recursive prover verifies target goals via Proof Trees."),
-            ("4. Exception & Graph Engine", "Detects legal exceptions (Exceeded30Days, CommercialResale, WarrantyExpired) and visualizes concepts via NetworkX & Plotly."),
+            ("Dual Reasoning & Exception Handling", "Forward Chaining (Facts → Conclusions) derives eligible remedies via fixpoint iteration, while Backward Chaining (Goal → Proof Tree) verifies specific legal goals and flags exceptions like Exceeded30Days or WarrantyExpired."),
         ],
+        top=4.85,
     )
 
     # ------------------------------------------------------------------
