@@ -19,6 +19,7 @@ from knowledge_graph import (
     render_matplotlib_knowledge_graph,
     render_plotly_knowledge_graph,
 )
+from ppt_generator import build_presentation_bytes
 from theme import inject_custom_css, render_hero_hud
 
 # Page Configuration
@@ -245,6 +246,16 @@ if selected_module == "Dashboard":
         st.dataframe(df, use_container_width=True, hide_index=True)
     else:
         st.info("No saved assessments yet. Go to **Legal Problem Assessment** & **Legal Analysis** to evaluate a case.")
+
+    st.markdown("---")
+    st.subheader("Project Presentation (.pptx)")
+    st.download_button(
+        label="📥 Download Project PPTX (NITER Blueprint)",
+        data=build_presentation_bytes(),
+        file_name="Legal_Advisory_Expert_System_Presentation.pptx",
+        mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        key="dash_ppt_dl",
+    )
 
 
 # ==============================================================================
@@ -703,3 +714,30 @@ elif selected_module == "About Project":
         """,
         unsafe_allow_html=True,
     )
+
+    st.subheader("Customize & Download Project Presentation (.pptx)")
+    with st.container():
+        c1, c2 = st.columns(2)
+        with c1:
+            p1_name = st.text_input("Presenter 1 Name", value="Student Name 1")
+            p1_roll = st.text_input("Presenter 1 DU Roll", value="DU Roll: XXXX")
+            p2_name = st.text_input("Presenter 2 Name", value="Student Name 2")
+            p2_roll = st.text_input("Presenter 2 DU Roll", value="DU Roll: XXXX")
+        with c2:
+            p3_name = st.text_input("Presenter 3 Name", value="Student Name 3")
+            p3_roll = st.text_input("Presenter 3 DU Roll", value="DU Roll: XXXX")
+            sup_name = st.text_input("Supervisor Name", value="Mr. ABC")
+            sup_desig = st.text_input("Supervisor Designation", value="Lecturer / Assistant Professor")
+
+        pptx_bytes = build_presentation_bytes(
+            presenters=[(p1_name, p1_roll), (p2_name, p2_roll), (p3_name, p3_roll)],
+            supervisor_name=sup_name,
+            supervisor_designation=sup_desig,
+        )
+        st.download_button(
+            label="📥 Download Customized Presentation (.pptx)",
+            data=pptx_bytes,
+            file_name="Legal_Advisory_Expert_System_Presentation.pptx",
+            mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            key="about_ppt_dl",
+        )
