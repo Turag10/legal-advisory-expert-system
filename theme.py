@@ -210,25 +210,37 @@ def inject_custom_css() -> None:
             margin-bottom: 1.2rem;
         }
 
-        /* Buttons */
-        .stButton > button {
-            background: linear-gradient(135deg, #0EA5E9 0%, #22D3EE 100%);
-            color: #082F49;
-            font-weight: 700;
-            border: 1px solid rgba(165, 243, 252, 0.8);
-            border-radius: 10px;
+        /* Buttons (Primary, Secondary, Form Submit like Save User Profile - Always Bluish) */
+        .stButton > button,
+        [data-testid="stFormSubmitButton"] button,
+        button[data-testid="stBaseButton-secondaryFormSubmit"],
+        button[data-testid="stBaseButton-primaryFormSubmit"] {
+            background: linear-gradient(135deg, #0E5A9E 0%, #0284C7 100%) !important;
+            background-color: #0E5A9E !important;
+            color: #FFFFFF !important;
+            font-weight: 700 !important;
+            border: 1px solid rgba(125, 211, 252, 0.75) !important;
+            border-radius: 10px !important;
             font-family: 'Orbitron', sans-serif;
             font-size: 0.8rem;
             letter-spacing: 0.05em;
             padding: 0.55rem 1.2rem;
-            box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+            box-shadow: 0 0 18px rgba(14, 165, 233, 0.4) !important;
             transition: all 0.2s ease;
         }
-        .stButton > button:hover {
-            box-shadow: 0 0 28px rgba(103, 232, 249, 0.8);
+        .stButton > button:hover,
+        [data-testid="stFormSubmitButton"] button:hover,
+        button[data-testid="stBaseButton-secondaryFormSubmit"]:hover,
+        button[data-testid="stBaseButton-primaryFormSubmit"]:hover {
+            background: linear-gradient(135deg, #0284C7 0%, #0EA5E9 100%) !important;
+            box-shadow: 0 0 26px rgba(103, 232, 249, 0.75) !important;
             transform: translateY(-1px);
-            border-color: #FFFFFF;
-            color: #042F2E;
+            border-color: #FFFFFF !important;
+            color: #FFFFFF !important;
+        }
+        .stButton > button *,
+        [data-testid="stFormSubmitButton"] button * {
+            color: #FFFFFF !important;
         }
 
         /* Tabs */
@@ -352,8 +364,13 @@ def inject_custom_css() -> None:
     )
 
 
-def render_hero_hud(title: str, subtitle: str) -> None:
+def render_hero_hud(title: str, subtitle: str = "") -> None:
     """Render the bright glowing Scales of Justice + Orbital AI HUD banner."""
+    subtitle_html = (
+        f'<p style="margin:0.45rem 0 0 0; color:#E0F2FE; font-size:0.96rem;">{subtitle}</p>'
+        if subtitle
+        else ""
+    )
     st.markdown(
         f"""
         <div style="
@@ -404,11 +421,8 @@ def render_hero_hud(title: str, subtitle: str) -> None:
                 </svg>
             </div>
             <div>
-                <div style="font-family:'Orbitron',sans-serif; font-size:0.78rem; color:#67E8F9; letter-spacing:0.14em; text-transform:uppercase; margin-bottom:0.35rem;">
-                    KNOWLEDGE REPRESENTATION &bull; LOGICAL REASONING ENGINE
-                </div>
                 <h1 style="margin:0; font-size:1.78rem; line-height:1.2; color:#FFFFFF;">{title}</h1>
-                <p style="margin:0.45rem 0 0 0; color:#E0F2FE; font-size:0.96rem;">{subtitle}</p>
+                {subtitle_html}
             </div>
         </div>
         """,

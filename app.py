@@ -19,11 +19,11 @@ from knowledge_graph import (
     render_matplotlib_knowledge_graph,
     render_plotly_knowledge_graph,
 )
-from theme import inject_custom_css, render_disclaimer, render_hero_hud
+from theme import inject_custom_css, render_hero_hud
 
 # Page Configuration
 st.set_page_config(
-    page_title="NYAYA-AI | Bangladesh Legal Advisory Expert System",
+    page_title="Legal Advisory Expert System",
     page_icon="⚖️",
     layout="wide",
     initial_sidebar_state="expanded",
@@ -64,11 +64,8 @@ with st.sidebar:
     st.markdown(
         """
         <div style="text-align:center; padding: 0.6rem 0 1rem 0; border-bottom: 1px solid rgba(103,232,249,0.35);">
-            <div style="font-family:'Orbitron',sans-serif; font-size:1.25rem; font-weight:800; color:#67E8F9; letter-spacing:0.1em; text-shadow:0 0 14px rgba(103,232,249,0.6);">
-                ⚖️ NYAYA-AI
-            </div>
-            <div style="font-size:0.72rem; color:#E0F2FE; letter-spacing:0.06em; margin-top:0.2rem;">
-                BD CONSUMER EXPERT SYSTEM
+            <div style="font-family:'Orbitron',sans-serif; font-size:1.05rem; font-weight:800; color:#67E8F9; letter-spacing:0.06em; text-shadow:0 0 14px rgba(103,232,249,0.6);">
+                ⚖️ Legal Advisory Expert System
             </div>
         </div>
         """,
@@ -171,11 +168,7 @@ def render_proof_tree(node: ProofNode, indent: int = 0) -> None:
 # 1. DASHBOARD
 # ==============================================================================
 if selected_module == "Dashboard":
-    render_hero_hud(
-        "Bangladesh Legal Advisory Expert System",
-        "AI-Powered Consumer Rights Reasoning under Bangladesh's Consumer Rights Protection Act, 2009",
-    )
-    render_disclaimer()
+    render_hero_hud("Legal Advisory Expert System")
 
     stats = db.get_dashboard_stats()
     c1, c2, c3, c4, c5 = st.columns(5)
@@ -296,7 +289,6 @@ elif selected_module == "User Profile":
 # ==============================================================================
 elif selected_module == "Legal Problem Assessment":
     render_hero_hud("Legal Problem Assessment", "Answer structured questions to populate AI Working Memory with Predicate Logic facts.")
-    render_disclaimer()
 
     categories = [
         "Defective Products",
@@ -375,7 +367,6 @@ elif selected_module == "Legal Problem Assessment":
 # ==============================================================================
 elif selected_module == "Legal Analysis":
     render_hero_hud("Comprehensive Legal Analysis", "Combined Forward & Backward Chaining evaluation of your current case.")
-    render_disclaimer()
 
     rules = db.get_active_rules()
     engine = LegalInferenceEngine(rules)
@@ -594,7 +585,6 @@ elif selected_module == "Explanation System":
 # ==============================================================================
 elif selected_module == "Legal Information Library":
     render_hero_hud("Bangladesh Consumer Law Library", "Educational reference to the Consumer Rights Protection Act, 2009 & DNCRP procedures.")
-    render_disclaimer()
 
     entries = db.fetch_all("legal_library")
     for e in entries:
@@ -692,7 +682,7 @@ elif selected_module == "Admin Panel":
 # 12. ABOUT PROJECT
 # ==============================================================================
 elif selected_module == "About Project":
-    render_hero_hud("About NYAYA-AI Project", "Artificial Intelligence Lab — Knowledge Representation & Knowledge-Based Reasoning")
+    render_hero_hud("About Legal Advisory Expert System", "Artificial Intelligence Lab — Knowledge Representation & Knowledge-Based Reasoning")
 
     st.markdown(
         """
