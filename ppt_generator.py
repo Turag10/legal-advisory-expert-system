@@ -1,12 +1,16 @@
 """
 Cool Minimalist PowerPoint (.pptx) Generator for Legal Advisory Expert System.
 10-Slide Structure:
-1. Title Slide  2. Content  3. Introduction  4. Problem Statement  5. Objectives
-6. Methodology  7. Conclusion  8. Limitations  9. Future Works  10. Thank You
+1. Title Slide (Whitish Hero + Website Logo + NITER Logo)  2. Content  3. Introduction
+4. Problem Statement  5. Objectives  6. Methodology  7. Conclusion
+8. Limitations  9. Future Works  10. Thank You
 """
 
 import io
-from typing import List, Optional
+from pathlib import Path
+from typing import List
+import matplotlib.pyplot as plt
+import matplotlib.patches as patches
 from pptx import Presentation
 from pptx.dml.color import RGBColor
 from pptx.enum.shapes import MSO_SHAPE
@@ -15,18 +19,65 @@ from pptx.util import Inches, Pt
 
 # Cool Minimalist Ice-Slate & Electric Sky-Blue Palette
 BG_LIGHT = RGBColor(248, 250, 252)      # #F8FAFC
-BG_DARK = RGBColor(15, 37, 87)          # #0F2557 (Deep Sapphire)
-ACCENT_BLUE = RGBColor(2, 132, 199)     # #0284C7 (Electric Sky-Blue)
-ACCENT_CYAN = RGBColor(56, 189, 248)    # #38BDF8 (Bright Cyan)
+BG_DARK = RGBColor(15, 37, 87)          # #0F2557
+ACCENT_BLUE = RGBColor(2, 132, 199)     # #0284C7
+ACCENT_CYAN = RGBColor(56, 189, 248)    # #38BDF8
 INK_DARK = RGBColor(15, 23, 42)         # #0F172A
 INK_BODY = RGBColor(51, 65, 85)         # #334155
 INK_MUTED = RGBColor(100, 116, 139)     # #64748B
 CARD_BG = RGBColor(255, 255, 255)       # #FFFFFF
-CARD_BORDER = RGBColor(226, 232, 240)   # #E2E8F0
+CARD_BORDER = RGBColor(203, 213, 225)   # #CBD5E1
 WHITE = RGBColor(255, 255, 255)
 ICE_TEXT = RGBColor(224, 242, 254)      # #E0F2FE
 
 LIVE_URL = "https://turag10-legal-advisory-expert-system-app-dya7xu.streamlit.app/"
+ASSETS_DIR = Path(__file__).parent / "assets"
+NITER_LOGO_PATH = ASSETS_DIR / "niter_logo.png"
+WEBSITE_LOGO_PATH = ASSETS_DIR / "website_logo.png"
+
+
+def ensure_website_logo() -> Path:
+    """Render a crisp transparent PNG of the website's Scales of Justice + Orbital AI logo."""
+    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
+    fig, ax = plt.subplots(figsize=(3.2, 3.2), dpi=250)
+    fig.patch.set_alpha(0.0)
+    ax.set_facecolor("none")
+    ax.set_xlim(0, 120)
+    ax.set_ylim(0, 120)
+    ax.set_aspect("equal")
+    ax.axis("off")
+
+    # Deep sapphire circle backdrop
+    bg_circle = patches.Circle((60, 60), 56, facecolor="#0F2557", edgecolor="#0284C7", linewidth=2.5)
+    ax.add_patch(bg_circle)
+
+    # Orbital rings
+    ring1 = patches.Circle((60, 60), 49, facecolor="none", edgecolor="#38BDF8", linewidth=1.4, linestyle="--", alpha=0.8)
+    ring2 = patches.Circle((60, 60), 41, facecolor="none", edgecolor="#7DD3FC", linewidth=1.6, alpha=0.9)
+    ax.add_patch(ring1)
+    ax.add_patch(ring2)
+
+    # Orbital AI nodes
+    for nx, ny in [(11, 60), (109, 60), (60, 11), (60, 109)]:
+        node = patches.Circle((nx, ny), 4.2, facecolor="#0284C7", edgecolor="#E0F2FE", linewidth=1.2, zorder=5)
+        ax.add_patch(node)
+
+    # Scales of Justice (white & electric cyan)
+    ax.plot([60, 60], [32, 86], color="#FFFFFF", linewidth=3.2, solid_capstyle="round", zorder=4)
+    ax.plot([42, 78], [32, 32], color="#FFFFFF", linewidth=3.2, solid_capstyle="round", zorder=4)
+    ax.plot([33, 87], [78, 78], color="#FFFFFF", linewidth=3.0, solid_capstyle="round", zorder=4)
+
+    # Left & right scale strings + pans
+    for cx in (33, 87):
+        ax.plot([cx, cx - 9], [78, 54], color="#BAE6FD", linewidth=1.8, zorder=4)
+        ax.plot([cx, cx + 9], [78, 54], color="#BAE6FD", linewidth=1.8, zorder=4)
+        pan = patches.Wedge((cx, 54), 10.5, 180, 360, facecolor="#38BDF8", edgecolor="#FFFFFF", linewidth=1.5, zorder=5)
+        ax.add_patch(pan)
+
+    plt.tight_layout(pad=0.05)
+    fig.savefig(str(WEBSITE_LOGO_PATH), transparent=True, dpi=250)
+    plt.close(fig)
+    return WEBSITE_LOGO_PATH
 
 
 def _set_bg(slide, color: RGBColor) -> None:
@@ -35,17 +86,22 @@ def _set_bg(slide, color: RGBColor) -> None:
     fill.fore_color.rgb = color
 
 
+def _place_niter_logo(slide, prs_w: int) -> None:
+    if NITER_LOGO_PATH.exists():
+        slide.shapes.add_picture(str(NITER_LOGO_PATH), prs_w - Inches(1.35), Inches(0.24), height=Inches(0.95))
+
+
 def _add_minimal_chrome(slide, title: str, section_tag: str, slide_num: int, prs_w: int, prs_h: int) -> None:
-    """Clean minimalist header: thin top accent bar, small uppercase tag, bold title, subtle footer."""
+    """Clean minimalist header with top accent bar, tag, title, NITER logo, and subtle footer."""
     _set_bg(slide, BG_LIGHT)
 
-    # Thin top accent line
     top_bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs_w, Inches(0.08))
     top_bar.fill.solid()
     top_bar.fill.fore_color.rgb = ACCENT_BLUE
     top_bar.line.fill.background()
 
-    # Section tag
+    _place_niter_logo(slide, prs_w)
+
     tag_box = slide.shapes.add_textbox(Inches(0.9), Inches(0.42), Inches(6.0), Inches(0.32))
     tp = tag_box.text_frame.paragraphs[0]
     tr = tp.add_run()
@@ -55,8 +111,7 @@ def _add_minimal_chrome(slide, title: str, section_tag: str, slide_num: int, prs
     tr.font.bold = True
     tr.font.color.rgb = ACCENT_BLUE
 
-    # Slide Title
-    title_box = slide.shapes.add_textbox(Inches(0.9), Inches(0.72), Inches(11.5), Inches(0.65))
+    title_box = slide.shapes.add_textbox(Inches(0.9), Inches(0.72), Inches(10.5), Inches(0.65))
     p = title_box.text_frame.paragraphs[0]
     r = p.add_run()
     r.text = title
@@ -65,13 +120,11 @@ def _add_minimal_chrome(slide, title: str, section_tag: str, slide_num: int, prs
     r.font.bold = True
     r.font.color.rgb = INK_DARK
 
-    # Minimal underline accent
     uline = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.9), Inches(1.42), Inches(0.85), Inches(0.05))
     uline.fill.solid()
     uline.fill.fore_color.rgb = ACCENT_CYAN
     uline.line.fill.background()
 
-    # Minimal footer
     f_box = slide.shapes.add_textbox(Inches(0.9), prs_h - Inches(0.5), Inches(8.5), Inches(0.3))
     fp = f_box.text_frame.paragraphs[0]
     fr = fp.add_run()
@@ -92,7 +145,6 @@ def _add_minimal_chrome(slide, title: str, section_tag: str, slide_num: int, prs
 
 
 def _add_minimal_cards(slide, items: List[tuple], top: float = 1.78) -> None:
-    """Render clean white minimalist cards with left sky-blue accent stripe."""
     card_h = Inches(1.12 if len(items) <= 4 else 0.92)
     gap = Inches(0.2 if len(items) <= 4 else 0.14)
     y = Inches(top)
@@ -140,100 +192,123 @@ def build_presentation_bytes(
     supervisor_designation: str = "Lecturer, Dept. of CSE, NITER",
 ) -> bytes:
     """Generate the 10-slide cool minimal PowerPoint presentation and return bytes."""
+    ensure_website_logo()
+
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
 
     # ------------------------------------------------------------------
-    # 1. TITLE SLIDE
+    # 1. TITLE SLIDE (Powerful Minimal Whitish Theme + Website Logo + NITER Logo)
     # ------------------------------------------------------------------
     s1 = prs.slides.add_slide(blank)
-    _set_bg(s1, BG_DARK)
+    _set_bg(s1, BG_LIGHT)
 
-    # Minimal geometric accent bar on left
-    left_bar = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.22), prs.slide_height)
-    left_bar.fill.solid()
-    left_bar.fill.fore_color.rgb = ACCENT_CYAN
-    left_bar.line.fill.background()
+    # Bold dual-tone left accent strip (Deep Sapphire + Electric Cyan)
+    strip_main = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.26), prs.slide_height)
+    strip_main.fill.solid()
+    strip_main.fill.fore_color.rgb = BG_DARK
+    strip_main.line.fill.background()
 
-    # Title & Motto
-    tbox = s1.shapes.add_textbox(Inches(1.1), Inches(1.25), Inches(11.2), Inches(2.5))
+    strip_sub = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.26), 0, Inches(0.08), prs.slide_height)
+    strip_sub.fill.solid()
+    strip_sub.fill.fore_color.rgb = ACCENT_CYAN
+    strip_sub.line.fill.background()
+
+    # Subtle top accent bar
+    top1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.34), 0, prs.slide_width - Inches(0.34), Inches(0.07))
+    top1.fill.solid()
+    top1.fill.fore_color.rgb = ACCENT_BLUE
+    top1.line.fill.background()
+
+    # Top-right University Logo (NITER)
+    _place_niter_logo(s1, prs.slide_width)
+
+    # Top-left presentation label
+    eyebrow = s1.shapes.add_textbox(Inches(1.0), Inches(0.55), Inches(7.5), Inches(0.38))
+    ep = eyebrow.text_frame.paragraphs[0]
+    er = ep.add_run()
+    er.text = "ARTIFICIAL INTELLIGENCE LAB  •  PROJECT PRESENTATION"
+    er.font.name = "Calibri"
+    er.font.size = Pt(12)
+    er.font.bold = True
+    er.font.color.rgb = ACCENT_BLUE
+
+    # Website Logo BEFORE Website Title
+    s1.shapes.add_picture(str(WEBSITE_LOGO_PATH), Inches(1.0), Inches(1.38), width=Inches(1.55), height=Inches(1.55))
+
+    # Website Title & Motto next to Website Logo
+    tbox = s1.shapes.add_textbox(Inches(2.8), Inches(1.38), Inches(9.2), Inches(1.7))
     tf = tbox.text_frame
     tf.word_wrap = True
-    p0 = tf.paragraphs[0]
-    r0 = p0.add_run()
-    r0.text = "ARTIFICIAL INTELLIGENCE LAB PRESENTATION"
-    r0.font.name = "Calibri"
-    r0.font.size = Pt(13)
-    r0.font.bold = True
-    r0.font.color.rgb = ACCENT_CYAN
-
-    p1 = tf.add_paragraph()
-    p1.space_before = Pt(12)
+    p1 = tf.paragraphs[0]
     r1 = p1.add_run()
     r1.text = "Legal Advisory Expert System"
     r1.font.name = "Calibri"
-    r1.font.size = Pt(46)
+    r1.font.size = Pt(42)
     r1.font.bold = True
-    r1.font.color.rgb = WHITE
+    r1.font.color.rgb = BG_DARK
 
     p2 = tf.add_paragraph()
-    p2.space_before = Pt(8)
+    p2.space_before = Pt(6)
     r2 = p2.add_run()
     r2.text = "An AI-powered legal expert system"
     r2.font.name = "Calibri"
-    r2.font.size = Pt(22)
-    r2.font.color.rgb = ICE_TEXT
+    r2.font.size = Pt(21)
+    r2.font.color.rgb = ACCENT_BLUE
 
-    # Live URL pill
-    url_pill = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(1.1), Inches(3.85), Inches(8.6), Inches(0.48))
+    # Sleek Live URL Pill
+    url_pill = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(2.8), Inches(3.22), Inches(8.15), Inches(0.46))
     url_pill.fill.solid()
-    url_pill.fill.fore_color.rgb = RGBColor(23, 56, 122)
-    url_pill.line.color.rgb = ACCENT_CYAN
-    url_pill.line.width = Pt(1)
+    url_pill.fill.fore_color.rgb = ICE_TEXT
+    url_pill.line.color.rgb = ACCENT_BLUE
+    url_pill.line.width = Pt(1.2)
     utf = url_pill.text_frame
     utf.vertical_anchor = MSO_ANCHOR.MIDDLE
     up = utf.paragraphs[0]
     up.alignment = PP_ALIGN.CENTER
     ur = up.add_run()
-    ur.text = f"Live App:  {LIVE_URL}"
+    ur.text = f"Live Web App:  {LIVE_URL}"
     ur.font.name = "Calibri"
-    ur.font.size = Pt(13)
-    ur.font.color.rgb = ACCENT_CYAN
+    ur.font.size = Pt(12.5)
+    ur.font.bold = True
+    ur.font.color.rgb = BG_DARK
 
-    # Bottom Presenter & Supervisor metadata (Single Member)
-    meta_box = s1.shapes.add_textbox(Inches(1.1), Inches(5.15), Inches(5.4), Inches(1.6))
-    mtf = meta_box.text_frame
-    mtf.word_wrap = True
-    mp0 = mtf.paragraphs[0]
-    mr0 = mp0.add_run()
-    mr0.text = "PRESENTED BY"
-    mr0.font.size = Pt(11)
-    mr0.font.bold = True
-    mr0.font.color.rgb = ACCENT_CYAN
-    mp1 = mtf.add_paragraph()
-    mp1.space_before = Pt(6)
-    mr1 = mp1.add_run()
-    mr1.text = f"{presenter_name}\n{presenter_roll}"
-    mr1.font.size = Pt(16)
-    mr1.font.color.rgb = WHITE
+    # Two clean white elevated cards at bottom: Presented By (Single Member) & Supervised By
+    for cx, label, lines in [
+        (Inches(1.0), "PRESENTED BY", f"{presenter_name}\n{presenter_roll}\nDept. of CSE, NITER"),
+        (Inches(6.95), "SUPERVISED BY", f"{supervisor_name}\n{supervisor_designation}\nNational Institute of Textile Engineering and Research"),
+    ]:
+        card = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, cx, Inches(4.45), Inches(5.45), Inches(2.25))
+        card.fill.solid()
+        card.fill.fore_color.rgb = CARD_BG
+        card.line.color.rgb = CARD_BORDER
+        card.line.width = Pt(1.2)
 
-    sup_box = s1.shapes.add_textbox(Inches(6.9), Inches(5.15), Inches(5.5), Inches(1.6))
-    stf = sup_box.text_frame
-    stf.word_wrap = True
-    sp0 = stf.paragraphs[0]
-    sr0 = sp0.add_run()
-    sr0.text = "SUPERVISED BY"
-    sr0.font.size = Pt(11)
-    sr0.font.bold = True
-    sr0.font.color.rgb = ACCENT_CYAN
-    sp1 = stf.add_paragraph()
-    sp1.space_before = Pt(6)
-    sr1 = sp1.add_run()
-    sr1.text = f"{supervisor_name}\n{supervisor_designation}"
-    sr1.font.size = Pt(16)
-    sr1.font.color.rgb = WHITE
+        top_acc = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, cx, Inches(4.45), Inches(5.45), Inches(0.08))
+        top_acc.fill.solid()
+        top_acc.fill.fore_color.rgb = ACCENT_BLUE
+        top_acc.line.fill.background()
+
+        tb = s1.shapes.add_textbox(cx + Inches(0.32), Inches(4.72), Inches(4.85), Inches(1.8))
+        btf = tb.text_frame
+        btf.word_wrap = True
+        bp0 = btf.paragraphs[0]
+        br0 = bp0.add_run()
+        br0.text = label
+        br0.font.name = "Calibri"
+        br0.font.size = Pt(11.5)
+        br0.font.bold = True
+        br0.font.color.rgb = ACCENT_BLUE
+
+        bp1 = btf.add_paragraph()
+        bp1.space_before = Pt(8)
+        br1 = bp1.add_run()
+        br1.text = lines
+        br1.font.name = "Calibri"
+        br1.font.size = Pt(16)
+        br1.font.color.rgb = INK_DARK
 
     # ------------------------------------------------------------------
     # 2. CONTENT
@@ -390,6 +465,8 @@ def build_presentation_bytes(
     left_bar2.fill.solid()
     left_bar2.fill.fore_color.rgb = ACCENT_CYAN
     left_bar2.line.fill.background()
+
+    _place_niter_logo(s10, prs.slide_width)
 
     ty_box = s10.shapes.add_textbox(Inches(1.1), Inches(2.3), Inches(11.1), Inches(2.6))
     ty_tf = ty_box.text_frame
