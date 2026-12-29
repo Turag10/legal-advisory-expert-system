@@ -207,9 +207,7 @@ def build_presentation_bytes(
     """
     if not presenters:
         presenters = [
-            ("Student Name 1", "DU Roll: XXXX"),
-            ("Student Name 2", "DU Roll: XXXX"),
-            ("Student Name 3", "DU Roll: XXXX"),
+            ("Student Name", "DU Roll: XXXX"),
         ]
 
     prs = Presentation()
