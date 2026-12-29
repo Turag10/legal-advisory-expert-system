@@ -168,7 +168,7 @@ def render_proof_tree(node: ProofNode, indent: int = 0) -> None:
 # 1. DASHBOARD
 # ==============================================================================
 if selected_module == "Dashboard":
-    render_hero_hud("Legal Advisory Expert System")
+    render_hero_hud("Legal Advisory Expert System", "An AI-powered legal expert system")
 
     stats = db.get_dashboard_stats()
     c1, c2, c3, c4, c5 = st.columns(5)

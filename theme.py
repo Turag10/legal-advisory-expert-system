@@ -371,63 +371,37 @@ def render_hero_hud(title: str, subtitle: str = "") -> None:
         if subtitle
         else ""
     )
-    st.markdown(
-        f"""
-        <div style="
-            background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.26) 0%, rgba(20, 46, 98, 0.92) 74%);
-            border: 1px solid rgba(103, 232, 249, 0.55);
-            border-radius: 18px;
-            padding: 1.6rem 2rem;
-            margin-bottom: 1.4rem;
-            display: flex;
-            align-items: center;
-            gap: 1.8rem;
-            box-shadow: 0 8px 36px rgba(34, 211, 238, 0.24);
-        ">
-            <div style="flex-shrink:0;">
-                <svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                        <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-                            <feGaussianBlur stdDeviation="2.5" result="blur"/>
-                            <feMerge>
-                                <feMergeNode in="blur"/>
-                                <feMergeNode in="SourceGraphic"/>
-                            </feMerge>
-                        </filter>
-                    </defs>
-                    <!-- Orbital Rings -->
-                    <circle cx="60" cy="60" r="54" stroke="#67E8F9" stroke-opacity="0.5" stroke-width="1.4" stroke-dasharray="6 4"/>
-                    <circle cx="60" cy="60" r="44" stroke="#A5F3FC" stroke-opacity="0.75" stroke-width="1.6" stroke-dasharray="18 6 4 6"/>
-                    <!-- Orbital Nodes -->
-                    <circle cx="14" cy="60" r="7" fill="#142B5C" stroke="#67E8F9" stroke-width="1.6" filter="url(#glow)"/>
-                    <text x="14" y="63" text-anchor="middle" fill="#FFFFFF" font-size="6.5" font-family="Orbitron, sans-serif" font-weight="bold">AI</text>
-                    <circle cx="106" cy="60" r="7" fill="#142B5C" stroke="#67E8F9" stroke-width="1.6" filter="url(#glow)"/>
-                    <circle cx="60" cy="10" r="5" fill="#142B5C" stroke="#A5F3FC" stroke-width="1.4"/>
-                    <circle cx="60" cy="110" r="5" fill="#142B5C" stroke="#A5F3FC" stroke-width="1.4"/>
-                    <!-- Glowing Scales of Justice -->
-                    <g filter="url(#glow)" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="60" y1="30" x2="60" y2="82"/>
-                        <line x1="42" y1="82" x2="78" y2="82"/>
-                        <line x1="34" y1="40" x2="86" y2="40"/>
-                        <!-- Left Pan -->
-                        <line x1="34" y1="40" x2="25" y2="62"/>
-                        <line x1="34" y1="40" x2="43" y2="62"/>
-                        <path d="M24 62 Q34 71 44 62 Z" fill="#67E8F9" fill-opacity="0.95"/>
-                        <!-- Right Pan -->
-                        <line x1="86" y1="40" x2="77" y2="62"/>
-                        <line x1="86" y1="40" x2="95" y2="62"/>
-                        <path d="M76 62 Q86 71 96 62 Z" fill="#67E8F9" fill-opacity="0.95"/>
-                    </g>
-                </svg>
-            </div>
-            <div>
-                <h1 style="margin:0; font-size:1.78rem; line-height:1.2; color:#FFFFFF;">{title}</h1>
-                {subtitle_html}
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
+    html = (
+        '<div style="'
+        'background: radial-gradient(circle at 50% 50%, rgba(34, 211, 238, 0.26) 0%, rgba(20, 46, 98, 0.92) 74%);'
+        'border: 1px solid rgba(103, 232, 249, 0.55);'
+        'border-radius: 18px; padding: 1.6rem 2rem; margin-bottom: 1.4rem;'
+        'display: flex; align-items: center; gap: 1.8rem;'
+        'box-shadow: 0 8px 36px rgba(34, 211, 238, 0.24);">'
+        '<div style="flex-shrink:0;">'
+        '<svg width="110" height="110" viewBox="0 0 120 120" fill="none" xmlns="http://www.w3.org/2000/svg">'
+        '<defs><filter id="glow" x="-30%" y="-30%" width="160%" height="160%">'
+        '<feGaussianBlur stdDeviation="2.5" result="blur"/>'
+        '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>'
+        '</filter></defs>'
+        '<circle cx="60" cy="60" r="54" stroke="#67E8F9" stroke-opacity="0.5" stroke-width="1.4" stroke-dasharray="6 4"/>'
+        '<circle cx="60" cy="60" r="44" stroke="#A5F3FC" stroke-opacity="0.75" stroke-width="1.6" stroke-dasharray="18 6 4 6"/>'
+        '<circle cx="14" cy="60" r="7" fill="#142B5C" stroke="#67E8F9" stroke-width="1.6" filter="url(#glow)"/>'
+        '<text x="14" y="63" text-anchor="middle" fill="#FFFFFF" font-size="6.5" font-family="Orbitron, sans-serif" font-weight="bold">AI</text>'
+        '<circle cx="106" cy="60" r="7" fill="#142B5C" stroke="#67E8F9" stroke-width="1.6" filter="url(#glow)"/>'
+        '<circle cx="60" cy="10" r="5" fill="#142B5C" stroke="#A5F3FC" stroke-width="1.4"/>'
+        '<circle cx="60" cy="110" r="5" fill="#142B5C" stroke="#A5F3FC" stroke-width="1.4"/>'
+        '<g filter="url(#glow)" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">'
+        '<line x1="60" y1="30" x2="60" y2="82"/><line x1="42" y1="82" x2="78" y2="82"/><line x1="34" y1="40" x2="86" y2="40"/>'
+        '<line x1="34" y1="40" x2="25" y2="62"/><line x1="34" y1="40" x2="43" y2="62"/>'
+        '<path d="M24 62 Q34 71 44 62 Z" fill="#67E8F9" fill-opacity="0.95"/>'
+        '<line x1="86" y1="40" x2="77" y2="62"/><line x1="86" y1="40" x2="95" y2="62"/>'
+        '<path d="M76 62 Q86 71 96 62 Z" fill="#67E8F9" fill-opacity="0.95"/>'
+        '</g></svg></div>'
+        f'<div><h1 style="margin:0; font-size:1.78rem; line-height:1.2; color:#FFFFFF;">{title}</h1>{subtitle_html}</div>'
+        '</div>'
     )
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def render_disclaimer() -> None:
