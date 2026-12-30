@@ -689,7 +689,7 @@ elif selected_module == "About Project":
         <div class="cyber-card">
             <div class="cyber-card-title">Why This Is a Genuine AI Expert System</div>
             <p style="color:#CBD5E1; line-height:1.65;">
-                Unlike a static form or simple database lookup, <strong>NYAYA-AI</strong> separates domain knowledge
+                Unlike a static form or simple database lookup, <strong>Legal Advisory Expert System</strong> separates domain knowledge
                 from reasoning control using classical Artificial Intelligence architecture:
             </p>
             <ul style="color:#CBD5E1; line-height:1.7;">
