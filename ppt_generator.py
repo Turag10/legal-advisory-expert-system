@@ -125,14 +125,6 @@ def _add_minimal_chrome(slide, title: str, section_tag: str, slide_num: int, prs
     uline.fill.fore_color.rgb = ACCENT_CYAN
     uline.line.fill.background()
 
-    f_box = slide.shapes.add_textbox(Inches(0.9), prs_h - Inches(0.5), Inches(8.5), Inches(0.3))
-    fp = f_box.text_frame.paragraphs[0]
-    fr = fp.add_run()
-    fr.text = "Legal Advisory Expert System  •  NITER CSE"
-    fr.font.name = "Calibri"
-    fr.font.size = Pt(10)
-    fr.font.color.rgb = INK_MUTED
-
     n_box = slide.shapes.add_textbox(prs_w - Inches(1.4), prs_h - Inches(0.5), Inches(0.5), Inches(0.3))
     np = n_box.text_frame.paragraphs[0]
     np.alignment = PP_ALIGN.RIGHT
@@ -357,19 +349,73 @@ def build_presentation_bytes(
     )
 
     # ------------------------------------------------------------------
-    # 5. OBJECTIVES
+    # 5. OBJECTIVES (2x2 Visual Block-Wise Grid)
     # ------------------------------------------------------------------
     s5 = prs.slides.add_slide(blank)
     _add_minimal_chrome(s5, "Objectives", "Section 03", 5, prs.slide_width, prs.slide_height)
-    _add_minimal_cards(
-        s5,
-        [
-            ("Formal Knowledge Representation", "Encode Bangladesh consumer protection laws using Predicate Logic, First-Order Logic, and IF-THEN production rules."),
-            ("Custom Inference Engine", "Implement Forward Chaining (Facts → Conclusions) and Backward Chaining (Goal → Proof Tree) from scratch in Python."),
-            ("Transparent Explanation & Graph", "Provide a step-by-step Explanation Facility, exception alerts, document checklist, and interactive Knowledge Graph."),
-            ("Dynamic Knowledge Base", "Enable administrators to add, toggle, or edit legal rules in SQLite with immediate effect on reasoning."),
-        ],
-    )
+
+    obj_blocks = [
+        ("01", "Knowledge Representation", "Encode Bangladesh consumer laws (CRPA 2009) using Predicate Logic, First-Order Logic (∀x), and IF-THEN production rules.", RGBColor(15, 37, 87)),
+        ("02", "Custom Inference Engine", "Implement Forward Chaining (Facts → Conclusions) and Backward Chaining (Goal → Proof Tree) from scratch in Python.", RGBColor(2, 132, 199)),
+        ("03", "Explainable AI & Graph", "Deliver step-by-step rule traces, exception alerts, document checklists, and an interactive NetworkX Knowledge Graph.", RGBColor(14, 116, 194)),
+        ("04", "Dynamic Knowledge Base", "Empower administrators to add, toggle, or update legal rules and concepts in SQLite with immediate reasoning impact.", RGBColor(3, 105, 161)),
+    ]
+
+    bw = Inches(5.55)
+    bh = Inches(2.22)
+    for idx, (num, otitle, obody, ocol) in enumerate(obj_blocks):
+        col = idx % 2
+        row = idx // 2
+        bx = Inches(0.9 + col * 5.95)
+        by = Inches(1.82 + row * 2.52)
+
+        card = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, bx, by, bw, bh)
+        card.fill.solid()
+        card.fill.fore_color.rgb = CARD_BG
+        card.line.color.rgb = CARD_BORDER
+        card.line.width = Pt(1.2)
+
+        # Top colored accent bar on card
+        top_strip = s5.shapes.add_shape(MSO_SHAPE.RECTANGLE, bx, by, bw, Inches(0.09))
+        top_strip.fill.solid()
+        top_strip.fill.fore_color.rgb = ocol
+        top_strip.line.fill.background()
+
+        # Number badge pill
+        pill = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, bx + Inches(0.28), by + Inches(0.28), Inches(1.35), Inches(0.36))
+        pill.fill.solid()
+        pill.fill.fore_color.rgb = ocol
+        pill.line.fill.background()
+        ptf = pill.text_frame
+        ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
+        pp = ptf.paragraphs[0]
+        pp.alignment = PP_ALIGN.CENTER
+        pr = pp.add_run()
+        pr.text = f"OBJECTIVE {num}"
+        pr.font.name = "Calibri"
+        pr.font.size = Pt(10.5)
+        pr.font.bold = True
+        pr.font.color.rgb = WHITE
+
+        # Title + Body
+        tb = s5.shapes.add_textbox(bx + Inches(0.28), by + Inches(0.75), bw - Inches(0.56), Inches(1.32))
+        tf = tb.text_frame
+        tf.word_wrap = True
+        p1 = tf.paragraphs[0]
+        r1 = p1.add_run()
+        r1.text = otitle
+        r1.font.name = "Calibri"
+        r1.font.size = Pt(18)
+        r1.font.bold = True
+        r1.font.color.rgb = INK_DARK
+
+        p2 = tf.add_paragraph()
+        p2.space_before = Pt(6)
+        r2 = p2.add_run()
+        r2.text = obody
+        r2.font.name = "Calibri"
+        r2.font.size = Pt(13.5)
+        r2.font.color.rgb = INK_BODY
 
     # ------------------------------------------------------------------
     # 6. METHODOLOGY (Visual Step-by-Step Block-Wise Pipeline)
