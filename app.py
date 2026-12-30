@@ -77,6 +77,7 @@ with st.sidebar:
         "User Profile",
         "Legal Problem Assessment",
         "Legal Analysis",
+        "Final Suggestion",
         "Forward Chaining",
         "Backward Chaining",
         "Knowledge Base",
@@ -415,6 +416,121 @@ elif selected_module == "Legal Analysis":
     for cite in fc_res["legal_citations"]:
         st.markdown(f"- 📜 **{cite}**")
     st.markdown("</div>", unsafe_allow_html=True)
+
+
+# ==============================================================================
+# 4B. FINAL SUGGESTION (Applied Rules + Forward & Backward Chaining)
+# ==============================================================================
+elif selected_module == "Final Suggestion":
+    render_hero_hud(
+        "Final Legal Suggestion",
+        "Actionable legal suggestions backed by Applied Rules, Forward Chaining, and Backward Chaining verification.",
+    )
+
+    rules = db.get_active_rules()
+    engine = LegalInferenceEngine(rules)
+    facts = st.session_state.working_facts
+    fc_res = engine.forward_chain(facts)
+    st.session_state.last_fc_result = fc_res
+
+    inferred = fc_res["inferred_facts"]
+    applied_steps = [s for s in fc_res["steps"] if not s.exception_triggered]
+    blocked_steps = [s for s in fc_res["steps"] if s.exception_triggered]
+
+    # 1. Final Suggestion Summary
+    if fc_res["recommended_actions"]:
+        actions_html = "".join(
+            f"<div style='margin:0.35rem 0; color:#F1F5F9;'><strong>{i}.</strong> {act}</div>"
+            for i, act in enumerate(fc_res["recommended_actions"], 1)
+        )
+        st.markdown(
+            f"""
+            <div class="cyber-card">
+                <div class="cyber-card-title">Final Suggested Actions ({len(fc_res['recommended_actions'])})</div>
+                {actions_html}
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+    else:
+        st.warning("No final suggestions were triggered from the current Working Memory facts. Complete **Legal Problem Assessment** first.")
+
+    if blocked_steps:
+        for b in blocked_steps:
+            st.error(f"**Exception Alert ({b.rule_code} — {b.rule_name}):** {b.exception_note}")
+
+    col_doc, col_law = st.columns(2)
+    with col_doc:
+        st.markdown('<div class="cyber-card"><div class="cyber-card-title">Required Documents</div>', unsafe_allow_html=True)
+        if fc_res["required_documents"]:
+            for d in fc_res["required_documents"]:
+                st.markdown(f"- [x] {d}")
+        else:
+            st.write("None")
+        st.markdown("</div>", unsafe_allow_html=True)
+    with col_law:
+        st.markdown('<div class="cyber-card"><div class="cyber-card-title">Applicable Legal Citations</div>', unsafe_allow_html=True)
+        if fc_res["legal_citations"]:
+            for c in fc_res["legal_citations"]:
+                st.markdown(f"- 📜 **{c}**")
+        else:
+            st.write("None")
+        st.markdown("</div>", unsafe_allow_html=True)
+
+    # 2. Applied Rules for the Suggestion
+    st.subheader("Applied Rules for This Suggestion")
+    if applied_steps:
+        for s in applied_steps:
+            st.markdown(
+                f"""
+                <div class="cyber-card">
+                    <div class="cyber-card-title">{s.rule_code} — {s.rule_name}</div>
+                    <div><strong>IF:</strong> {' <strong style="color:#67E8F9;">AND</strong> '.join(f'<code>{a}</code>' for a in s.matched_antecedents)}</div>
+                    <div style="margin-top:0.25rem;"><strong>THEN:</strong> <span class="logic-pill logic-pill-inferred">{s.derived_consequent}</span></div>
+                    <div style="margin-top:0.35rem; color:#BAE6FD; font-family:'JetBrains Mono',monospace; font-size:0.83rem;">FOL: {s.fol_formula}</div>
+                    <div style="margin-top:0.3rem; color:#E0F2FE; font-size:0.88rem;"><strong>Suggested Action:</strong> {s.recommended_action}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+    else:
+        st.info("No rules were applied for the current facts.")
+
+    # 3. Forward Chaining & Backward Chaining Tabs for the Suggestion
+    tab_fc, tab_bc = st.tabs(["Forward Chaining (Facts → Suggestion)", "Backward Chaining (Goal → Proof Tree)"])
+
+    with tab_fc:
+        st.markdown("**Initial Working Memory Facts:**")
+        st.markdown("".join(f'<span class="logic-pill">{f}</span>' for f in fc_res["initial_facts"]), unsafe_allow_html=True)
+        st.markdown("<br>**Step-by-Step Forward Chaining Derivation:**", unsafe_allow_html=True)
+        if fc_res["steps"]:
+            for step in fc_res["steps"]:
+                badge = "⚠️ EXCEPTION BLOCKED" if step.exception_triggered else "✅ RULE FIRED"
+                st.markdown(
+                    f"""
+                    <div class="cyber-card">
+                        <div class="cyber-card-title">Step {step.step_num}: {step.rule_code} — {step.rule_name} [{badge}]</div>
+                        <div><strong>Matched:</strong> {' ∧ '.join(f'<code>{a}</code>' for a in step.matched_antecedents)}</div>
+                        <div style="margin-top:0.25rem;"><strong>Derived:</strong> <span class="logic-pill {'logic-pill-exception' if step.exception_triggered else 'logic-pill-inferred'}">{step.derived_consequent}</span></div>
+                        <div style="margin-top:0.25rem; color:#E0F2FE; font-size:0.86rem;">{step.explanation}</div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+        else:
+            st.info("No Forward Chaining steps triggered.")
+
+    with tab_bc:
+        goal_options = inferred if inferred else sorted(list({r["consequent"] for r in rules}))
+        default_idx = len(goal_options) - 1 if inferred else 0
+        verify_goal = st.selectbox("Select Suggestion Goal to Verify:", goal_options, index=default_idx, key="final_sugg_bc_goal")
+        proven, tree = engine.backward_chain(verify_goal, facts)
+        if proven:
+            st.success(f"VERIFIED TRUE: `{verify_goal}` is logically proven by your facts.")
+        else:
+            st.error(f"NOT PROVEN: `{verify_goal}` could not be established (missing facts or blocked by exception).")
+        st.markdown("**Backward Chaining Recursive Proof Tree:**")
+        render_proof_tree(tree)
 
 
 # ==============================================================================
