@@ -197,19 +197,8 @@ def build_presentation_bytes(
     s1 = prs.slides.add_slide(blank)
     _set_bg(s1, BG_LIGHT)
 
-    # Bold dual-tone left accent strip (Deep Sapphire + Electric Cyan)
-    strip_main = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, Inches(0.26), prs.slide_height)
-    strip_main.fill.solid()
-    strip_main.fill.fore_color.rgb = BG_DARK
-    strip_main.line.fill.background()
-
-    strip_sub = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.26), 0, Inches(0.08), prs.slide_height)
-    strip_sub.fill.solid()
-    strip_sub.fill.fore_color.rgb = ACCENT_CYAN
-    strip_sub.line.fill.background()
-
-    # Subtle top accent bar
-    top1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.34), 0, prs.slide_width - Inches(0.34), Inches(0.07))
+    # Clean full-width top accent bar
+    top1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, 0, 0, prs.slide_width, Inches(0.08))
     top1.fill.solid()
     top1.fill.fore_color.rgb = ACCENT_BLUE
     top1.line.fill.background()
